@@ -2,22 +2,17 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use xcap::Monitor;
+pub fn capture(directory: &Path, display: Option<usize>) -> Result<Vec<PathBuf>, String> {
+    let monitors = crate::monitors()?;
+    let numbers = crate::display_numbers(monitors.len(), display)?;
 
-pub fn capture(directory: &Path) -> Result<Vec<PathBuf>, String> {
     #[cfg(target_os = "macos")]
     crate::recording::check_permission()?;
 
-    let monitors = Monitor::all().map_err(|error| format!("Couldn't list displays: {error}"))?;
-    if monitors.is_empty() {
-        return Err("No displays found.".into());
-    }
-
     let timestamp = crate::capture_timestamp()?;
     let staging = tempfile::tempdir_in(directory).map_err(|error| error.to_string())?;
-    let mut paths = Vec::with_capacity(monitors.len());
-    for (index, _monitor) in monitors.iter().enumerate() {
-        let number = index + 1;
+    let mut paths = Vec::new();
+    for number in numbers {
         let file = staging
             .path()
             .join(format!("Screenshot-{timestamp}-{number}.png"));
@@ -25,7 +20,7 @@ pub fn capture(directory: &Path) -> Result<Vec<PathBuf>, String> {
         #[cfg(target_os = "macos")]
         let result = capture_display(number, &file);
         #[cfg(not(target_os = "macos"))]
-        let result = _monitor
+        let result = monitors[number - 1]
             .capture_image()
             .map_err(|error| error.to_string())
             .and_then(|image| image.save(&file).map_err(|error| error.to_string()));

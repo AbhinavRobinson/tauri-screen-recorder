@@ -35,7 +35,7 @@ struct Session {
 }
 
 impl Recorder {
-    pub fn start(&self, directory: &Path) -> Result<(), String> {
+    pub fn start(&self, directory: &Path, display: usize) -> Result<(), String> {
         let mut active = self.0.lock().map_err(|error| error.to_string())?;
         if active.is_some() {
             return Err("A recording is already active.".into());
@@ -46,7 +46,7 @@ impl Recorder {
         let staged_file = staging.path().join("recording.mov");
         let destination = directory.join(format!("Recording-{}.mov", crate::capture_timestamp()?));
         let child = Command::new("/usr/sbin/screencapture")
-            .args(["-x", "-v", "-D", "1"])
+            .args(["-x", "-v", "-D", &display.to_string()])
             .arg(&staged_file)
             .stdin(Stdio::piped())
             .stdout(Stdio::null())
