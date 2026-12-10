@@ -2,6 +2,25 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const icons = {
+  monitor: <><rect x="3" y="4" width="18" height="13" rx="3" /><path d="M8 21h8m-4-4v4" /></>,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />,
+  camera: <><path d="M8 6l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3" /></>,
+  record: <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />,
+  stop: <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />,
+  chevron: <path d="m6 9 6 6 6-6" />,
+  check: <path d="m5 12 4 4L19 6" />,
+  alert: <><circle cx="12" cy="12" r="9" /><path d="M12 8v4m0 4h.01" /></>,
+};
+
+function Icon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      {icons[name]}
+    </svg>
+  );
+}
+
 function App() {
   const native = isTauri();
   const mac = /Mac/.test(navigator.platform);
@@ -77,76 +96,104 @@ function App() {
   const canCapture = hasDisplays && (selectedDisplay === null || selectedDisplay <= (displayCount ?? 0));
   const recording = recordingDisplay !== null;
 
+  const captureDisabled = !native || !canCapture || busy;
+
   return (
-    <main className="content">
-      <h1>Screen Recorder</h1>
-      <hr />
-      {native && (
-        <label className="display-picker">
-          Display
-          <select
-            disabled={!hasDisplays || busy || recording}
-            value={hasDisplays ? (selectedDisplay ?? "all") : ""}
-            onChange={(event) => setSelectedDisplay(event.target.value === "all" ? null : Number(event.target.value))}
-          >
-            {!hasDisplays && (
-              <option value="">{displayCount === null ? "Finding displays…" : "No displays available"}</option>
-            )}
-            {hasDisplays && !canCapture && (
-              <option value={selectedDisplay ?? ""} disabled>Display {selectedDisplay} (unavailable)</option>
-            )}
-            {Array.from({ length: displayCount ?? 0 }, (_, index) => (
-              <option key={index + 1} value={index + 1}>
-                Display {index + 1}{mac && index === 0 ? " (primary)" : ""}
-              </option>
-            ))}
-            {hasDisplays && <option value="all">All displays (screenshots only)</option>}
-          </select>
-        </label>
-      )}
-      {native && (
-        <div className="save-folder">
-          <label htmlFor="save-folder">Save folder (optional)</label>
-          <input
-            id="save-folder"
-            type="text"
-            value={saveFolder}
-            placeholder="Desktop → Screen Recorder"
-            aria-describedby="save-folder-help"
-            autoComplete="off"
-            spellCheck={false}
-            disabled={busy || recording}
-            onChange={(event) => setSaveFolder(event.target.value)}
-          />
-          <small id="save-folder-help">Enter an absolute folder path, or leave blank to use the default.</small>
+    <main className="recorder">
+      <header className="recorder-header">
+        <div className="app-mark"><Icon name="monitor" /></div>
+        <h1>Screen Recorder</h1>
+      </header>
+
+      <section className="capture-panel" aria-label="Capture controls">
+        <div className="setting">
+          <div className="setting-icon"><Icon name="monitor" /></div>
+          <div className="setting-body">
+            <label htmlFor="display">Display</label>
+            <div className="select-field">
+              <select
+                id="display"
+                disabled={!hasDisplays || busy || recording}
+                value={hasDisplays ? (selectedDisplay ?? "all") : ""}
+                onChange={(event) => setSelectedDisplay(event.target.value === "all" ? null : Number(event.target.value))}
+              >
+                {!hasDisplays && (
+                  <option value="">
+                    {!native ? "Desktop app required" : displayCount === null ? "Finding displays…" : "No displays available"}
+                  </option>
+                )}
+                {hasDisplays && !canCapture && (
+                  <option value={selectedDisplay ?? ""} disabled>Display {selectedDisplay} (unavailable)</option>
+                )}
+                {Array.from({ length: displayCount ?? 0 }, (_, index) => (
+                  <option key={index + 1} value={index + 1}>
+                    Display {index + 1}{mac && index === 0 ? " (primary)" : ""}
+                  </option>
+                ))}
+                {hasDisplays && <option value="all">All displays (screenshots only)</option>}
+              </select>
+              <Icon name="chevron" />
+            </div>
+          </div>
         </div>
-      )}
-      <div className="actions">
-        <button className="primary" disabled={!canRecord || !canCapture || busy || recording || selectedDisplay === null}
-          onClick={() => void run(startRecording)}>
-          Start recording
-        </button>
-        <button className="warning" disabled={!canRecord || busy || !recording}
-          onClick={() => void run(stopRecording)}>
-          Stop and save
-        </button>
-        <button disabled={!native || !canCapture || busy} onClick={() => void run(takeScreenshots)}>
-          Take screenshots
-        </button>
-      </div>
-      {!native && <p>Open the desktop app to capture your screen.</p>}
-      {native && !canRecord && <p>Video recording is available on macOS.</p>}
-      <div role="status" className="capture-status">
-        {recording && <p><span className="recording" aria-hidden="true">🔴</span> Recording display {recordingDisplay}</p>}
+
+        <div className="setting">
+          <div className="setting-icon"><Icon name="folder" /></div>
+          <div className="setting-body">
+            <label htmlFor="save-folder">Save folder <span>Optional</span></label>
+            <input
+              id="save-folder"
+              type="text"
+              value={saveFolder}
+              placeholder="Desktop / Screen Recorder"
+              aria-describedby="save-folder-help"
+              autoComplete="off"
+              spellCheck={false}
+              disabled={!native || busy || recording}
+              onChange={(event) => setSaveFolder(event.target.value)}
+            />
+            <small id="save-folder-help">Enter a full folder path to change where captures are saved.</small>
+          </div>
+        </div>
+
+        <div className="capture-actions">
+          {recording ? (
+            <button className="capture-button stop-button" disabled={busy} onClick={() => void run(stopRecording)}>
+              <Icon name="stop" /> Stop and save
+            </button>
+          ) : (
+            <button
+              className="capture-button record-button"
+              disabled={!canRecord || captureDisabled || selectedDisplay === null}
+              onClick={() => void run(startRecording)}
+            >
+              <Icon name="record" /> Start recording
+            </button>
+          )}
+          <button className="capture-button screenshot-button" disabled={captureDisabled} onClick={() => void run(takeScreenshots)}>
+            <Icon name="camera" /> Take screenshots
+          </button>
+        </div>
+      </section>
+
+      <div className="capture-feedback" role="status">
+        {recording && <p className="recording-status"><i aria-hidden="true" /> Recording display {recordingDisplay}</p>}
+        {busy && <p>Working…</p>}
+        {!native && <p>Open the desktop app to capture your screen.</p>}
+        {native && !canRecord && <p>Video recording is available on macOS.</p>}
         {saved.length > 0 && (
-          <>
-            <p>Saved</p>
-            <ul>{saved.map((path) => <li key={path}>{path}</li>)}</ul>
-          </>
+          <div className="saved-notice">
+            <Icon name="check" />
+            <div>
+              <p>Capture saved</p>
+              <ul>{saved.map((path) => <li key={path}>{path}</li>)}</ul>
+            </div>
+          </div>
         )}
       </div>
-      {error && <p className="capture-status" role="alert">{error}</p>}
-      {displayError && <p className="capture-status" role="alert">{displayError}</p>}
+      {[error, displayError].filter(Boolean).map((message, index) => (
+        <p className="capture-error" role="alert" key={index}><Icon name="alert" /> {message}</p>
+      ))}
     </main>
   );
 }

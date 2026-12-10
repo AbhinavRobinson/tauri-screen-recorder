@@ -1,81 +1,282 @@
-.App {
+.recorder {
+  width: min(100% - 36px, 500px);
+  margin-inline: auto;
+  padding-block: 31px 22px;
+}
+
+.recorder-header {
+  display: grid;
+  justify-items: center;
+  gap: 11px;
+  margin-bottom: 21px;
+}
+
+.app-mark {
+  display: grid;
+  place-items: center;
+  width: 55px;
+  height: 55px;
+  color: #314fa5;
+  background: linear-gradient(145deg, #fff 0%, #e9efff 39%, #bbc8f4 100%);
+  border: 1px solid #ffffffdf;
+  border-radius: 17px;
+  box-shadow: 0 9px 22px #485c9c35, inset 0 1px 2px white;
+}
+
+.app-mark svg {
+  width: 27px;
+  height: 27px;
+}
+
+.recorder h1 {
+  margin: 0;
+  font-size: clamp(1.85rem, 5.5vw, 2.15rem);
+  font-weight: 680;
+  line-height: 1.14;
+  letter-spacing: -0.055em;
   text-align: center;
 }
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-button {
-  font-size: calc(10px + 2vmin);
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.display-picker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-block: 1rem;
-}
-
-.display-picker select {
-  font: inherit;
-}
-
-.save-folder {
+.capture-panel {
   display: grid;
-  gap: 0.375rem;
-  width: min(28rem, calc(100% - 2rem));
-  margin: 0 auto 1rem;
-  text-align: left;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #ffffffda;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #ffffffbd, #f4f7ff76 56%, #ffffffa8);
+  box-shadow:
+    0 20px 52px #4357852a,
+    0 3px 8px #526ba212,
+    inset 0 1px 1px #fff,
+    inset 0 -1px 2px #f7faffd9;
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
 }
 
-.save-folder input {
-  font: inherit;
-  padding: 0.375rem 0.5rem;
+.setting {
+  display: grid;
+  grid-template-columns: 35px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid #fff9;
+  border-radius: 15px;
+  background: #ffffff38;
 }
 
-.capture-status {
-  margin-inline: 25px;
+.setting-icon {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #fff;
+  border-radius: 10px;
+  color: #354f94;
+  background: linear-gradient(145deg, #fbfdff, #e1e8fd);
+  box-shadow: 0 2px 5px #536aa31c;
+}
+
+.setting-icon svg, .capture-button svg, .capture-error svg, .saved-notice svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.setting-body {
+  display: grid;
+  gap: 5px;
+}
+
+.setting label {
+  font-size: 0.82rem;
+  font-weight: 680;
+}
+
+.setting label span {
+  margin-inline-start: 4px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #505e7d;
+}
+
+.setting select, .setting input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 35px;
+  padding: 0 10px;
+  border: 1px solid #a5b3d15e;
+  border-radius: 8px;
+  color: #243352;
+  background: #f9fbffd9;
+  box-shadow: inset 0 1px 2px #47598912;
+  font-size: 0.82rem;
+}
+
+.setting input::placeholder {
+  color: #536084;
+}
+
+.setting select:disabled, .setting input:disabled {
+  color: #4b5876;
+  background: #edf1f9a6;
+  opacity: 1;
+}
+
+.select-field {
+  position: relative;
+}
+
+.select-field select {
+  appearance: none;
+  padding-right: 33px;
+}
+
+.select-field svg {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 10px 0 auto;
+  margin-block: auto;
+  width: 15px;
+  height: 15px;
+  color: #435784;
+}
+
+.setting small {
+  font-size: 0.71rem;
+  color: #48577a;
+}
+
+.capture-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.capture-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 43px;
+  padding: 8px 11px;
+  border: 1px solid #ffffffb0;
+  border-radius: 99px;
+  box-shadow: 0 5px 11px #43578520, inset 0 1px 1px #fff5;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.capture-button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.capture-button:active:not(:disabled) {
+  translate: 0 1px;
+}
+
+.capture-button:disabled {
+  cursor: default;
+  box-shadow: none;
+}
+
+.record-button {
+  color: #fff;
+  background: linear-gradient(160deg, #5b76d7, #314ba7);
+}
+
+.record-button:disabled {
+  color: #435481;
+  background: linear-gradient(160deg, #dde6fc, #c7d3f3);
+}
+
+.stop-button {
+  color: #fff;
+  background: linear-gradient(160deg, #cf5872, #9b2d49);
+}
+
+.stop-button:disabled {
+  background: #a74d65;
+}
+
+.screenshot-button {
+  color: #293b68;
+  background: linear-gradient(155deg, #fff, #e2eafa);
+}
+
+.screenshot-button:disabled {
+  color: #506182;
+  background: #edf2fad0;
+}
+
+.capture-feedback, .capture-error {
+  margin: 9px 4px 0;
+  color: #38496e;
+  font-size: 0.79rem;
+}
+
+.capture-feedback:empty {
+  margin: 0;
+}
+
+.capture-feedback p {
+  margin: 4px 0 0;
+}
+
+.recording-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+}
+
+.recording-status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c32950;
+  box-shadow: 0 0 0 3px #c329501e;
+}
+
+.saved-notice, .capture-error {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  padding: 9px 11px;
+  border: 1px solid #fff9;
+  border-radius: 11px;
+  background: #ffffff87;
   overflow-wrap: anywhere;
 }
 
-.capture-status ul {
-  list-style: none;
+.saved-notice p {
+  margin: 0;
+  font-weight: 650;
+}
+
+.saved-notice ul {
   padding: 0;
+  margin: 4px 0 0;
+  list-style: none;
+}
+
+.capture-error {
+  color: #842541;
+  background: #fff1f5dc;
+}
+
+@media (max-width: 400px) {
+  .capture-panel {
+    padding: 12px;
+  }
+
+  .capture-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .capture-panel { background: #f2f5ff; }
+  .setting { background: #f9faff; }
 }

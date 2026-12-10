@@ -1,85 +1,33 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #1b2440;
+  background: #dce6fb;
+  color-scheme: light;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica,
-    Arial, sans-serif;
-  padding: 0;
+  min-width: 280px;
+  min-height: 100vh;
   margin: 0;
+  background:
+    radial-gradient(ellipse at 9% 6%, #f7faff 0%, transparent 46%),
+    radial-gradient(ellipse at 91% 5%, #afbdf8 0%, transparent 55%),
+    radial-gradient(ellipse at 4% 94%, #bbc2ee 0%, transparent 50%),
+    linear-gradient(140deg, #eaf6fb 13%, #d7e7fc 58%, #ebdef5 100%);
+  background-attachment: fixed;
 }
 
-video {
-  width: 100%;
-  height: auto;
+button, input, select {
+  font: inherit;
 }
 
-body {
-  background-color: #333;
-  color: white;
-  text-align: center;
-  padding-top: 20px;
-}
-
-h1 {
-  font-size: 2em;
-  margin: 0;
-  padding: 0;
-}
-
-/* blinking animation */
-.recording {
-  animation: blinker 1.5s linear infinite;
-}
-
-@keyframes blinker {
-  50% {
-    opacity: 0;
-  }
-}
-
-hr {
-  border: 0.5px solid #666;
-}
-
-button {
-  border: none;
-  border-radius: 5px;
-  padding: 10px;
-  font-size: 1.2rem;
-  font-weight: bold;
-  background-color: #333;
-  color: white;
-  cursor: pointer;
-  text-transform: uppercase;
-  transition-duration: 300ms;
-}
-
-.actions {
-  display: flex;
-  flex-direction: row;
-  justify-content: center;
-  /* justify-content: space-between; */
-  align-items: center;
-  padding: 0 25px;
-}
-
-.primary {
-  color: #64f795;
-}
-
-.primary:hover {
-  background-color: #64f79511;
-}
-
-.warning {
-  color: #f9c851;
-}
-
-.warning:hover {
-  background-color: #f9c85111;
-}
-
-.text {
-  font-size: 1rem;
-}
-
-.text:hover {
-  background-color: #ffffff11;
+:focus-visible {
+  outline: 3px solid #3256c6;
+  outline-offset: 3px;
 }
