@@ -4,7 +4,7 @@
 
 A desktop app for recording a selected display on macOS and taking PNG screenshots of one or all detected displays.
 
-![Screen Recorder on macOS showing the display picker, optional save folder, and capture controls](./app.jpeg)
+![Screen Recorder on macOS showing the display picker, optional save folder, and capture controls](./demo.jpeg)
 
 *Screen Recorder captured this screenshot of its own window.*
 
