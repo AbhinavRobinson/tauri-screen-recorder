@@ -6,6 +6,7 @@ const icons = {
   monitor: <><rect x="3" y="4" width="18" height="13" rx="3" /><path d="M8 21h8m-4-4v4" /></>,
   folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />,
   camera: <><path d="M8 6l1.5-2h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" /><circle cx="12" cy="13" r="3" /></>,
+  window: <><rect x="3" y="4" width="18" height="16" rx="3" /><path d="M3 9h18M7 6.5h.01m3 0h.01" /></>,
   record: <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />,
   stop: <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />,
   chevron: <path d="m6 9 6 6 6-6" />,
@@ -30,7 +31,7 @@ function App() {
   const [saveFolder, setSaveFolder] = useState("");
   const [recordingDisplay, setRecordingDisplay] = useState<number | null>(null);
   const [displayError, setDisplayError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busyMessage, setBusyMessage] = useState("");
   const [saved, setSaved] = useState<string[]>([]);
   const [error, setError] = useState("");
 
@@ -61,8 +62,8 @@ function App() {
     };
   }, [native]);
 
-  async function run(action: () => Promise<void>) {
-    setBusy(true);
+  async function run(action: () => Promise<void>, message = "Working…") {
+    setBusyMessage(message);
     setError("");
     setSaved([]);
     try {
@@ -70,7 +71,7 @@ function App() {
     } catch (error) {
       setError(String(error));
     } finally {
-      setBusy(false);
+      setBusyMessage("");
     }
   }
 
@@ -92,6 +93,12 @@ function App() {
     setSaved(await invoke<string[]>("take_screenshots", { display: selectedDisplay, saveFolder }));
   }
 
+  async function takeWindowScreenshot() {
+    const path = await invoke<string | null>("take_window_screenshot", { saveFolder });
+    if (path) setSaved([path]);
+  }
+
+  const busy = Boolean(busyMessage);
   const hasDisplays = (displayCount ?? 0) > 0;
   const canCapture = hasDisplays && (selectedDisplay === null || selectedDisplay <= (displayCount ?? 0));
   const recording = recordingDisplay !== null;
@@ -156,10 +163,10 @@ function App() {
           </div>
         </div>
 
-        <div className="capture-actions">
+        <div className={mac ? "capture-actions capture-actions-with-window" : "capture-actions"}>
           {recording ? (
             <button className="capture-button stop-button" disabled={busy} onClick={() => void run(stopRecording)}>
-              <Icon name="stop" /> Stop and save
+              <Icon name="stop" /> Stop
             </button>
           ) : (
             <button
@@ -167,18 +174,27 @@ function App() {
               disabled={!canRecord || captureDisabled || selectedDisplay === null}
               onClick={() => void run(startRecording)}
             >
-              <Icon name="record" /> Start recording
+              <Icon name="record" /> Record
             </button>
           )}
           <button className="capture-button screenshot-button" disabled={captureDisabled} onClick={() => void run(takeScreenshots)}>
-            <Icon name="camera" /> Take screenshots
+            <Icon name="camera" /> Screenshot
           </button>
+          {mac && (
+            <button
+              className="capture-button screenshot-button"
+              disabled={!native || busy}
+              onClick={() => void run(takeWindowScreenshot, "Click a window to capture it, or press Esc to cancel.")}
+            >
+              <Icon name="window" /> Window
+            </button>
+          )}
         </div>
       </section>
 
       <div className="capture-feedback" role="status">
         {recording && <p className="recording-status"><i aria-hidden="true" /> Recording display {recordingDisplay}</p>}
-        {busy && <p>Working…</p>}
+        {busy && <p>{busyMessage}</p>}
         {!native && <p>Open the desktop app to capture your screen.</p>}
         {native && !canRecord && <p>Video recording is available on macOS.</p>}
         {saved.length > 0 && (

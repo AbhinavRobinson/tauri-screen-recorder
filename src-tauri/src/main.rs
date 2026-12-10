@@ -82,6 +82,20 @@ async fn take_screenshots(
 
 #[cfg(target_os = "macos")]
 #[tauri::command]
+async fn take_window_screenshot(
+    app: tauri::AppHandle,
+    save_folder: Option<String>,
+) -> Result<Option<PathBuf>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let directory = capture_directory(&app, save_folder.as_deref())?;
+        screenshot::capture_window(&directory)
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+#[cfg(target_os = "macos")]
+#[tauri::command]
 async fn start(
     app: tauri::AppHandle,
     display: usize,
@@ -115,7 +129,8 @@ fn main() {
             display_count,
             start,
             stop,
-            take_screenshots
+            take_screenshots,
+            take_window_screenshot
         ]);
 
     #[cfg(not(target_os = "macos"))]

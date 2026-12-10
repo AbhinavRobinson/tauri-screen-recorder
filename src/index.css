@@ -1,8 +1,13 @@
 :root {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1b2440;
-  background: #dce6fb;
-  color-scheme: light;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ink: #fff2e9;
+  --muted: #c7b7ac;
+  --accent: #ffad76;
+  --edge: #f5c5a42b;
+  color: var(--ink);
+  background: #161414;
+  color-scheme: dark;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -16,10 +21,11 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 9% 6%, #f7faff 0%, transparent 46%),
-    radial-gradient(ellipse at 91% 5%, #afbdf8 0%, transparent 55%),
-    radial-gradient(ellipse at 4% 94%, #bbc2ee 0%, transparent 50%),
-    linear-gradient(140deg, #eaf6fb 13%, #d7e7fc 58%, #ebdef5 100%);
+    radial-gradient(ellipse at 88% 93%, #a846244f 0%, transparent 49%),
+    radial-gradient(ellipse at 12% 4%, #6750454f 0%, transparent 50%),
+    linear-gradient(#f0ccb20b 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, #f0ccb20b 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(145deg, #242021 0%, #171517 56%, #251714 100%);
   background-attachment: fixed;
 }
 
@@ -28,6 +34,6 @@ button, input, select {
 }
 
 :focus-visible {
-  outline: 3px solid #3256c6;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
