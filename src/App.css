@@ -40,3 +40,18 @@
 button {
   font-size: calc(10px + 2vmin);
 }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.capture-status {
+  margin-inline: 25px;
+  overflow-wrap: anywhere;
+}
+
+.capture-status ul {
+  list-style: none;
+  padding: 0;
+}
